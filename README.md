@@ -20,6 +20,22 @@ Wiki documentation is available in the SigmaOS Wiki Staging repository:
 
 - [SigmaOS Wiki Staging](https://github.com/AaryanSinghChauhan09/sigmaos-wiki-staging#SigmaOS-shell-config) - Full Wiki documentation for all SigmaOS components
 
+
+## Commands
+
+```sh
+usage: sigmaos-shell-config <command> [args]
+commands:
+  init                     write the default SigmaOS shell config
+  show [file]              print config as TOML
+  validate [file]          validate a config file
+  module <name> <on|off>   enable/disable a bar module in the default config
+  apply [dir]              apply config to a directory (default: user config dir)
+  path                     show the default config path
+```
+
+Run `sigmaos-shell-config --help` (or with no arguments) for usage.
+
 ## See Also
 
 Related SigmaOS **Desktop** repositories:
