@@ -1,94 +1,102 @@
-//! CLI for sigmaos-shell-config.
+//! sigmaos-shell-config — SigmaOS shell configuration CLI
+#![forbid(unsafe_code)]
+//! Backed by `sigmaos_shell_config::ShellConfig`.
+//! Config is TOML at `default_config_path()` (`shell.toml`).
 
-use clap::{Parser, Subcommand};
-use sigmaos_shell_config::{default_config_dir, default_config_path, ShellConfig};
+use sigmaos_shell_config::{default_config_path, ShellConfig};
+use std::env;
 use std::path::PathBuf;
+use std::process::exit;
 
-#[derive(Parser)]
-#[command(
-    name = "sigmaos-shell-config",
-    about = "SigmaOS shell configuration manager"
-)]
-struct Cli {
-    #[command(subcommand)]
-    command: Commands,
+fn usage() -> ! {
+    eprintln!("usage: sigmaos-shell-config <command> [args]");
+    eprintln!("commands:");
+    eprintln!("  init                     write the default SigmaOS shell config");
+    eprintln!("  show [file]              print config as TOML");
+    eprintln!("  validate [file]          validate a config file");
+    eprintln!("  module <name> <on|off>   enable/disable a bar module in the default config");
+    eprintln!("  apply [dir]              apply config to a directory (default: user config dir)");
+    eprintln!("  path                     show the default config path");
+    exit(2);
 }
 
-#[derive(Subcommand)]
-enum Commands {
-    /// Validate a shell.toml file.
-    Validate {
-        /// Path to shell.toml (default: user config).
-        #[arg(long)]
-        file: Option<PathBuf>,
-    },
-    /// Print the default SigmaOS shell configuration as TOML.
-    Default,
-    /// Apply a configuration file (or defaults) to the user config dir.
-    Apply {
-        /// Path to shell.toml (default: write built-in defaults).
-        #[arg(long)]
-        file: Option<PathBuf>,
-    },
-    /// Print the effective config path.
-    Path,
-    /// Enable or disable a bar module in the user config.
-    Module {
-        /// Module name (e.g. clock, battery).
-        name: String,
-        /// "on" or "off".
-        state: String,
-    },
+fn resolve(path: Option<&String>) -> Result<PathBuf, String> {
+    if let Some(p) = path {
+        return Ok(PathBuf::from(p));
+    }
+    default_config_path().ok_or_else(|| "cannot determine default config path".to_string())
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    env_logger::init();
-    let cli = Cli::parse();
-    match cli.command {
-        Commands::Validate { file } => {
-            let path = file
-                .or_else(default_config_path)
-                .ok_or("cannot determine config path")?;
-            let cfg = ShellConfig::load(&path)?;
-            println!(
-                "valid: {} ({} bar modules, {} pinned apps)",
-                path.display(),
-                cfg.bar.modules.len(),
-                cfg.dock.pinned.len()
-            );
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    if args.is_empty() {
+        usage();
+    }
+    let result: Result<(), String> = (|| {
+        match args[0].as_str() {
+            "init" => {
+                let cfg = ShellConfig::sigmaos_default();
+                cfg.validate().map_err(|e| e.to_string())?;
+                let path = resolve(args.get(1))?;
+                if let Some(dir) = path.parent() {
+                    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+                }
+                std::fs::write(&path, cfg.to_toml().map_err(|e| e.to_string())?)
+                    .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+                println!("wrote {}", path.display());
+            }
+            "show" => {
+                let path = resolve(args.get(1))?;
+                let cfg = ShellConfig::load(&path).map_err(|e| e.to_string())?;
+                print!("{}", cfg.to_toml().map_err(|e| e.to_string())?);
+            }
+            "validate" => {
+                let path = resolve(args.get(1))?;
+                ShellConfig::load(&path).map_err(|e| e.to_string())?;
+                println!("valid");
+            }
+            "module" => {
+                if args.len() != 3 {
+                    return Err("usage: sigmaos-shell-config module <name> <on|off>".into());
+                }
+                let path = resolve(None)?;
+                let mut cfg = ShellConfig::load(&path).map_err(|e| e.to_string())?;
+                let enabled = match args[2].as_str() {
+                    "on" => true,
+                    "off" => false,
+                    other => return Err(format!("invalid value '{other}'")),
+                };
+                cfg.set_module_enabled(&args[1], enabled).map_err(|e| e.to_string())?;
+                cfg.apply(path.parent().unwrap_or(&path)).map_err(|e| e.to_string())?;
+                println!("module '{}' {}", args[1], if enabled { "enabled" } else { "disabled" });
+            }
+            "apply" => {
+                let src = resolve(None)?;
+                let cfg = ShellConfig::load(&src).map_err(|e| e.to_string())?;
+                let dir = match args.get(1) {
+                    Some(d) => PathBuf::from(d),
+                    None => sigmaos_shell_config::default_config_dir()
+                        .ok_or_else(|| "cannot determine default config dir".to_string())?,
+                };
+                let out = cfg.apply(&dir).map_err(|e| e.to_string())?;
+                println!("applied -> {}", out.display());
+            }
+            "path" => match default_config_path() {
+                Some(p) => println!("{}", p.display()),
+                None => println!("(no config path)"),
+            },
+            other => return Err(format!("unknown command: {other}")),
         }
-        Commands::Default => {
-            print!("{}", ShellConfig::sigmaos_default().to_toml()?);
-        }
-        Commands::Apply { file } => {
-            let cfg = match file {
-                Some(p) => ShellConfig::load(&p)?,
-                None => ShellConfig::sigmaos_default(),
-            };
-            let dir = default_config_dir().ok_or("cannot determine config dir")?;
-            let path = cfg.apply(&dir)?;
-            println!("applied: {}", path.display());
-        }
-        Commands::Path => {
-            println!(
-                "{}",
-                default_config_path()
-                    .map(|p| p.display().to_string())
-                    .unwrap_or_else(|| "(unknown)".into())
-            );
-        }
-        Commands::Module { name, state } => {
-            let enabled = match state.as_str() {
-                "on" | "enable" | "true" => true,
-                "off" | "disable" | "false" => false,
-                _ => return Err(format!("state must be on|off, got {state}").into()),
-            };
-            let path = default_config_path().ok_or("cannot determine config path")?;
-            let mut cfg = ShellConfig::load(&path)?;
-            cfg.set_module_enabled(&name, enabled)?;
-            cfg.apply(path.parent().unwrap())?;
-            println!("{name} {}", if enabled { "enabled" } else { "disabled" });
+        Ok(())
+    })();
+    match result {
+        Ok(()) => {}
+        Err(e) => {
+            eprintln!("sigmaos-shell-config: {e}");
+            if e.starts_with("unknown command") {
+                usage();
+            }
+            exit(1);
         }
     }
-    Ok(())
 }

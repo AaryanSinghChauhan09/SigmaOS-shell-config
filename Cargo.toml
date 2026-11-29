@@ -7,6 +7,7 @@ description = "SigmaOS declarative shell configuration manager (bar, dock, launc
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1"
 toml = "0.8"
 thiserror = "1.0"
 log = "0.4"
