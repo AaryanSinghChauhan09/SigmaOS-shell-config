@@ -39,7 +39,8 @@ fn main() {
                 cfg.validate().map_err(|e| e.to_string())?;
                 let path = resolve(args.get(1))?;
                 if let Some(dir) = path.parent() {
-                    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+                    std::fs::create_dir_all(dir)
+                        .map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
                 }
                 std::fs::write(&path, cfg.to_toml().map_err(|e| e.to_string())?)
                     .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
@@ -66,9 +67,15 @@ fn main() {
                     "off" => false,
                     other => return Err(format!("invalid value '{other}'")),
                 };
-                cfg.set_module_enabled(&args[1], enabled).map_err(|e| e.to_string())?;
-                cfg.apply(path.parent().unwrap_or(&path)).map_err(|e| e.to_string())?;
-                println!("module '{}' {}", args[1], if enabled { "enabled" } else { "disabled" });
+                cfg.set_module_enabled(&args[1], enabled)
+                    .map_err(|e| e.to_string())?;
+                cfg.apply(path.parent().unwrap_or(&path))
+                    .map_err(|e| e.to_string())?;
+                println!(
+                    "module '{}' {}",
+                    args[1],
+                    if enabled { "enabled" } else { "disabled" }
+                );
             }
             "apply" => {
                 let src = resolve(None)?;
