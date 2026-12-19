@@ -1,6 +1,6 @@
 ---
 name: sigmaos-shell-config-maintenance
-description: Maintain SigmaOS-shell-config (sigmaos): Maintain SigmaOS-shell-config implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-shell-config (sigmaos): Maintain SigmaOS-shell-config implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-shell-config Maintenance & Parity Skill
