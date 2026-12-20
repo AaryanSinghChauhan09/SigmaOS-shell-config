@@ -1,5 +1,6 @@
 [component]
 name = "shell-config"
+description = "sigmaos-shell-config — SigmaOS shell configuration CLI"
 id = "sigmaos-shell-config"
 kind = "component"
 license = "GPL-3.0-or-later"
