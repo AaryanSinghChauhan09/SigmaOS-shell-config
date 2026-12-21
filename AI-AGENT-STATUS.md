@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-shell-config
 - **Description:** sigmaos-shell-config — SigmaOS shell configuration CLI
-- **Implementation:** Rust crate — 2 source file(s), ~448 LOC
+- **Implementation:** Rust — 2 source file(s), ~448 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 1
 - **Last commit:** docs(component): replace templated COMPONENT.toml description with real component description (2026-12-20)
