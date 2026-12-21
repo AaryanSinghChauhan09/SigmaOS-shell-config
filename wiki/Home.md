@@ -4,7 +4,7 @@ sigmaos-shell-config — SigmaOS shell configuration CLI.
 
 ## Overview
 
-`SigmaOS-shell-config` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-shell-config` — sigmaos-shell-config — SigmaOS shell configuration CLI. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
