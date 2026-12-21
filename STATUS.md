@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS -shell-config component
+- **Description:** sigmaos-shell-config — SigmaOS shell configuration CLI
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `shell-config` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
