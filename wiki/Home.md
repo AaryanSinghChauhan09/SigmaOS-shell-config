@@ -1,10 +1,10 @@
 # SigmaOS-shell-config
 
-sigmaos-shell-config — SigmaOS shell configuration CLI.
+SigmaOS shell configuration CLI.
 
 ## Overview
 
-`SigmaOS-shell-config` — sigmaos-shell-config — SigmaOS shell configuration CLI. It follows the fleet-wide
+`SigmaOS-shell-config` — SigmaOS shell configuration CLI. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

@@ -1,6 +1,6 @@
 # SigmaOS-shell-config Component Wiki
 
-sigmaos-shell-config — SigmaOS shell configuration CLI
+SigmaOS shell configuration CLI
 
 ## Overview
 
