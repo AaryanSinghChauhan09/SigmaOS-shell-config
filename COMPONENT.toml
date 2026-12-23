@@ -16,4 +16,4 @@ provides = ["sigmaos-shell-config"]
 depends_on = []
 
 [maturity]
-status = "implemented"
+status = "Implemented"
