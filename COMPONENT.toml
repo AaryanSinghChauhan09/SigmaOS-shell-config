@@ -1,5 +1,5 @@
 [component]
-name = "shell-config"
+name = "SigmaOS-shell-config"
 description = "SigmaOS shell configuration CLI"
 id = "sigmaos-shell-config"
 kind = "component"
